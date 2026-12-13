@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-agent architecture on AWS (LangGraph + Java/.NET)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#c9d1d9;font-family:system-ui,sans-serif;padding:20px;font-size:12px}
+h1{text-align:center;font-size:15px;color:#58a6ff;margin-bottom:14px}
+.w{display:flex;flex-direction:column;align-items:center;gap:7px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:stretch}
+.box{background:#161b22;color:#c9d1d9;border:1.5px solid #30363d;border-radius:8px;padding:6px 9px;text-align:center;min-width:118px}
+.nm{font-weight:700}
+.ds{font-size:10px;color:#8b949e;margin-top:2px;line-height:1.4}
+.a{color:#8b949e;font-size:11px}
+.zone{position:relative;border-radius:12px;padding:15px 10px 9px;width:100%}
+.zl{position:absolute;top:-9px;left:10px;background:#0d1117;padding:0 6px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8b949e}
+.region{border:2px dashed #30363d;max-width:880px}
+.core{border:2px solid #58a6ff}.core>.zl{color:#58a6ff}
+.lg{border:1.5px solid #79c0ff}.lg>.zl{color:#79c0ff}
+.data{border:1.5px solid #d29922}.data>.zl{color:#d29922}
+.jv{border:1.5px solid #3fb950}.jv>.zl{color:#3fb950}
+.ag{background:#13233a;border-color:#58a6ff}
+.sup{border-color:#79c0ff;border-width:2px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:10px;color:#8b949e}
+.sw{display:inline-block;width:10px;height:10px;border:1.5px solid;border-radius:3px;margin-right:4px;vertical-align:middle}
+</style></head><body>
+<h1>Multi-agent architecture on AWS (LangGraph + Java/.NET)</h1><div class="w">
+  <div class="row">
+    <div class="box"><div class="nm">Web / mobile</div><div class="ds">chat UI</div></div>
+    <div class="box"><div class="nm">Java / .NET apps</div><div class="ds">call the agents</div></div>
+  </div>
+  <div class="a">&darr; HTTPS &middot; streaming</div>
+  <div class="zone region"><div class="zl">AWS Region</div><div class="w">
+    <div class="row">
+      <div class="box"><div class="nm">CloudFront + WAF</div><div class="ds">edge &middot; bot filter</div></div>
+      <div class="box"><div class="nm">API Gateway</div><div class="ds">REST/WebSocket &middot; throttle</div></div>
+      <div class="box"><div class="nm">Cognito</div><div class="ds">user sign-in &middot; JWT</div></div>
+    </div>
+    <div class="a">&darr; invoke agent</div>
+    <div class="zone core"><div class="zl">Amazon Bedrock AgentCore</div><div class="w">
+      <div class="zone lg"><div class="zl">AgentCore Runtime &middot; LangGraph graph (Python)</div><div class="w">
+        <div class="box sup"><div class="nm">Supervisor agent</div><div class="ds">plans &middot; routes &middot; merges answers</div></div>
+        <div class="a">&darr; hands off by graph edges</div>
+        <div class="row">
+          <div class="box ag"><div class="nm">Research agent</div><div class="ds">RAG over docs</div></div>
+          <div class="box ag"><div class="nm">Data agent</div><div class="ds">SQL &middot; reports</div></div>
+          <div class="box ag"><div class="nm">Action agent</div><div class="ds">calls business APIs</div></div>
+          <div class="box ag"><div class="nm">Code agent</div><div class="ds">runs Python safely</div></div>
+        </div>
+        <div class="a">state checkpoint after each step &middot; human-in-the-loop pause</div>
+      </div></div>
+      <div class="row">
+        <div class="box"><div class="nm">AgentCore Gateway</div><div class="ds">APIs/Lambda as MCP tools</div></div>
+        <div class="box"><div class="nm">AgentCore Memory</div><div class="ds">short + long term</div></div>
+        <div class="box"><div class="nm">AgentCore Identity</div><div class="ds">OAuth to outside tools</div></div>
+        <div class="box"><div class="nm">Code Interpreter</div><div class="ds">sandboxed code</div></div>
+        <div class="box"><div class="nm">Browser tool</div><div class="ds">web tasks</div></div>
+        <div class="box"><div class="nm">Observability</div><div class="ds">traces per agent step</div></div>
+      </div>
+    </div></div>    <div class="row" style="width:100%">
+      <div class="zone jv" style="flex:1;min-width:260px"><div class="zl">Java / .NET &middot; EKS or ECS Fargate</div><div class="w">
+        <div class="row">
+          <div class="box"><div class="nm">Java agent</div><div class="ds">LangGraph4j or Spring AI</div></div>
+          <div class="box"><div class="nm">.NET agent</div><div class="ds">Semantic Kernel</div></div>
+        </div>
+        <div class="row">
+          <div class="box"><div class="nm">Business APIs</div><div class="ds">orders &middot; users &middot; billing</div></div>
+          <div class="box"><div class="nm">A2A endpoint</div><div class="ds">agent-to-agent calls</div></div>
+        </div>
+      </div></div>
+      <div class="zone data" style="flex:1;min-width:260px"><div class="zl">Models + data</div><div class="w">
+        <div class="row">
+          <div class="box"><div class="nm">Bedrock models</div><div class="ds">Claude &middot; Nova &middot; Llama</div></div>
+          <div class="box"><div class="nm">Guardrails</div><div class="ds">PII &middot; topics &middot; safety</div></div>
+        </div>
+        <div class="row">
+          <div class="box"><div class="nm">Knowledge Bases</div><div class="ds">S3 Vectors / OpenSearch</div></div>
+          <div class="box"><div class="nm">DynamoDB</div><div class="ds">LangGraph checkpoints</div></div>
+          <div class="box"><div class="nm">Aurora PG</div><div class="ds">app data &middot; pgvector</div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="row">
+      <div class="box"><div class="nm">Step Functions</div><div class="ds">long jobs</div></div>
+      <div class="box"><div class="nm">EventBridge + SQS</div><div class="ds">async agent tasks</div></div>
+      <div class="box"><div class="nm">S3</div><div class="ds">files &middot; outputs</div></div>
+      <div class="box"><div class="nm">Secrets Manager + KMS</div><div class="ds">keys &middot; encryption</div></div>
+      <div class="box"><div class="nm">CloudWatch + X-Ray</div><div class="ds">logs &middot; cost &middot; traces</div></div>
+      <div class="box"><div class="nm">ECR + CodePipeline</div><div class="ds">images &middot; CI/CD</div></div>
+    </div>
+  </div></div>
+  <div class="leg">
+    <span><span class="sw" style="border-color:#58a6ff"></span>AgentCore</span>
+    <span><span class="sw" style="border-color:#79c0ff"></span>LangGraph graph</span>
+    <span><span class="sw" style="border-color:#3fb950"></span>Java / .NET</span>
+    <span><span class="sw" style="border-color:#d29922"></span>Models + data</span>
+  </div>
+</div>
+</body></html>
